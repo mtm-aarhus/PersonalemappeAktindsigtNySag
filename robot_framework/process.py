@@ -152,7 +152,7 @@ def process(orchestrator_connection: OrchestratorConnection, queue_element: Queu
     IndsenderMail = data.get('email')
     IndsenderIDraw = data.get('cpr_nummer_paa_ansoeger')
     IndsenderID = encrypt(data.get('cpr_nummer_paa_ansoeger'), encryptionkey)
-    ModtagerMail = orchestrator_connection.get_constant('tsh').value #Ændr til rigtig modtagermail fra HR
+    ModtagerMail = orchestrator_connection.get_constant('HRMail').value #Ændr til rigtig modtagermail fra HR -- er ændret
     sid = entity.get('sid')[0].get('value')
     ModtagerTekst = encrypt(data.get('her_kan_du_konkretisere_din_anmodning', ""), encryptionkey)
     dato_string = entity.get('completed')[0].get('value')
@@ -184,9 +184,6 @@ def process(orchestrator_connection: OrchestratorConnection, queue_element: Queu
         </body>
         </html>
         """
-        # Create the email message
-        UdviklerMail = orchestrator_connection.get_constant('balas').value
-
         msg_failed = EmailMessage()
         msg_failed['To'] = IndsenderMail
         msg_failed['From'] = SCREENSHOT_SENDER
@@ -226,16 +223,12 @@ def process(orchestrator_connection: OrchestratorConnection, queue_element: Queu
         </body>
         </html>
         """
-        # Create the email message
-        UdviklerMail = orchestrator_connection.get_constant('balas').value
-
         msg = EmailMessage()
         msg['To'] = ModtagerMail
         msg['From'] = SCREENSHOT_SENDER
         msg['Subject'] = subject_sagsbehandler
         msg.set_content("Please enable HTML to view this message.")
         msg.add_alternative(html, subtype='html')
-        msg['Reply-To'] = UdviklerMail
 
         subject_anmoder = "Kvittering for modtagelse af anmodning om aktindsigt"
 
@@ -254,7 +247,6 @@ def process(orchestrator_connection: OrchestratorConnection, queue_element: Queu
         msg_anmoder['Subject'] = subject_anmoder
         msg_anmoder.set_content("Please enable HTML to view this message.")
         msg_anmoder.add_alternative(html_anmoder, subtype='html')
-        msg_anmoder['Reply-To'] = UdviklerMail
 
         # Send the email using SMTP
         try:
